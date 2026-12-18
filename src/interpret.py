@@ -20,7 +20,7 @@ from scipy.stats import wilcoxon
 from src import config
 
 mne.set_log_level("WARNING")
-FIG_DIR = config.ROOT / "results" / "figures"
+FIG_DIR = config.RESULTS_DIR / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 BANDS = {"mu (8-13 Hz)": (8, 13), "beta (13-30 Hz)": (13, 30)}
@@ -39,6 +39,8 @@ def main():
     ch_names = sfreq = None
     for f in files:
         d = np.load(f)
+        if config.DATASET == "physionet" and int(d["subject"]) not in config.TEST_SUBJECTS:
+            continue   # dev subjects are only used to choose settings
         X, y = d["X"], d["y"]
         ch_names, sfreq = list(d["ch_names"]), float(d["sfreq"])
         c3, c4 = ch_names.index("C3"), ch_names.index("C4")
@@ -50,7 +52,7 @@ def main():
         Xs.append(X.astype(np.float32))
         ys.append(y)
     res = pd.DataFrame(rows)
-    res.to_csv(config.ROOT / "results" / "lateralization.csv", index=False)
+    res.to_csv(config.RESULTS_DIR / "lateralization.csv", index=False)
 
     # ---- 2) lateralization statistics ----
     print("=== C3/C4 lateralization (right-hand minus left-hand imagery) ===")

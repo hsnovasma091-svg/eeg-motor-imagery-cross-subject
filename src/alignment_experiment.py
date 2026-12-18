@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
     df = pd.DataFrame(results)
     df.index.name = "subject"
-    out = config.ROOT / "results"
+    out = config.RESULTS_DIR
     out.mkdir(exist_ok=True)
     df.to_csv(out / "ea_results.csv")
 

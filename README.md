@@ -20,7 +20,8 @@ LOSO accuracy, mean ± standard deviation across 50 subjects (chance is 0.500):
 - Euclidean alignment improved all three by about 5 to 7 percentage points.
 - With alignment, EEGNet did not differ significantly from CSP+LDA (Holm p = 0.62) and exceeded the Riemannian classifier (Holm p = 0.0053).
 - The expected contralateral lateralization at C3/C4 was present in 37/50 subjects (mu) and 42/50 (beta), both p < 0.0001.
-- Subjects with clearer lateralization were decoded more accurately (Spearman rho = 0.31 to 0.58).
+- Subjects with clearer lateralization were decoded more accurately (Spearman rho = 0.31 to 0.57).
+- CSP+LDA trained on other subjects with alignment (0.680) beat CSP+LDA trained on the subject's own data with 5-fold CV (0.610, p = 0.0009). For the Riemannian classifier the difference was not significant (0.653 vs 0.632, p = 0.43). With only about 45 trials per subject, each within-subject model is trained on about 36 trials.
 
 ![Lateralization scores](results/figures/lateralization.png)
 
@@ -41,12 +42,21 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Preprocess the data. MNE downloads it from PhysioNet automatically, so list every subject from 1 to 50:
+Preprocess the data. MNE downloads it from PhysioNet automatically:
 
 ```
-python -m src.preprocess --subjects 1 2 3 ... 50
+python -m src.preprocess --range 1 50
 python -m src.check_data
 ```
+
+Subjects 1 to 50 are the test set. Settings are chosen on the dev subjects 51 to 109 (without 88, 89, 92, 100 and 104), never on the test subjects:
+
+```
+python -m src.preprocess --range 51 109
+python -m src.tune_dev
+```
+
+Write the best settings from `results/dev_tuning.csv` into `src/config.py`, then run the experiments below on subjects 1 to 50 once.
 
 Then run the experiments in this order:
 
@@ -56,13 +66,33 @@ Then run the experiments in this order:
 | `python -m src.baseline_riemann` | Riemannian classifier, within-subject and LOSO |
 | `python -m src.alignment_experiment` | Both classical decoders with and without alignment |
 | `python -m src.eegnet_loso` | EEGNet without alignment, seed 42 |
+| `python -m src.eegnet_loso --seed 1` | Same, seed 1 |
+| `python -m src.eegnet_loso --seed 2` | Same, seed 2 |
 | `python -m src.eegnet_loso --ea` | EEGNet with alignment, seed 42 |
 | `python -m src.eegnet_loso --ea --seed 1` | Same, seed 1 |
 | `python -m src.eegnet_loso --ea --seed 2` | Same, seed 2 |
 | `python -m src.final_comparison` | Averages the seeds and runs the final tests |
 | `python -m src.interpret` | C3/C4 lateralization and CSP maps |
-| `python -m src.plot_lateralization` | Figure 1 of the report |
+| `python -m src.plot_lateralization` | Lateralization figure |
 | `python -m src.correlation_analysis` | Lateralization versus decoding accuracy |
+| `python -m src.within_vs_loso` | Within-subject versus LOSO with alignment |
+
+### Second dataset
+
+BCI Competition IV 2a (BNCI2014_001) is processed the same way through MOABB. Set the dataset first, so data and results go to their own folders (`data/processed_bnci2014_001`, `results_bnci2014_001`):
+
+```
+set EEG_DATASET=bnci2014_001          # Mac/Linux: export EEG_DATASET=bnci2014_001
+python -m src.preprocess_moabb
+python -m src.alignment_experiment
+python -m src.eegnet_loso --ea
+```
+
+### Tests
+
+```
+python -m pytest tests
+```
 
 EEGNet runs on a CPU but can take from one to several hours per run.
 

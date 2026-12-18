@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
+from src.config import RESULTS_DIR as RESULTS
 DEFAULT_SEED = 42
 ACC_NAMES = ["loso_acc", "loso", "acc", "accuracy", "loso_accuracy", "test_acc"]
 

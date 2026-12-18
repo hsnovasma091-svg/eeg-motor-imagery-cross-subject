@@ -13,7 +13,7 @@ from scipy.stats import spearmanr
 
 from src import config
 
-R = config.ROOT / "results"
+R = config.RESULTS_DIR
 FIG = R / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -31,10 +31,13 @@ def holm(pvals):
 
 lat = pd.read_csv(R / "lateralization.csv").set_index("subject")
 acc = pd.read_csv(R / "ea_results.csv", index_col="subject")   # csp_raw, csp_ea, riem_raw, riem_ea
-for name, fn in (("eegnet_raw", "eegnet_results.csv"), ("eegnet_ea", "eegnet_results_ea.csv")):
-    path = R / fn
-    if path.exists():
-        acc[name] = pd.read_csv(path).set_index("subject")["loso_acc"]
+for name, stem in (("eegnet_raw", "eegnet_results"), ("eegnet_ea", "eegnet_results_ea")):
+    # average over all seeds (seed 42 = <stem>.csv, others = <stem>_seedN.csv)
+    files = sorted(R.glob(f"{stem}.csv")) + sorted(R.glob(f"{stem}_seed*.csv"))
+    if files:
+        seeds = [pd.read_csv(f).set_index("subject")["loso_acc"] for f in files]
+        acc[name] = pd.concat(seeds, axis=1).mean(axis=1)
+        print(f"{name}: mean over {len(files)} seed(s)")
 df = acc.join(lat, how="inner")
 print(f"Subjects: {len(df)}\n")
 

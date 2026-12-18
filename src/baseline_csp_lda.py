@@ -8,13 +8,18 @@ from sklearn.pipeline import make_pipeline
 
 from src import config
 
-config.RESULTS_DIR = config.ROOT / "results"
 
 
-def load_all():
+def load_all(subjects=None):
+    """Load processed subjects. By default the TEST subjects (1-50) on PhysioNet,
+    and every processed subject on any other dataset."""
+    if subjects is None and config.DATASET == "physionet":
+        subjects = config.TEST_SUBJECTS
     Xs, ys, groups = [], [], []
     for f in sorted(config.PROC_DIR.glob("S*.npz")):
         d = np.load(f)
+        if subjects is not None and int(d["subject"]) not in subjects:
+            continue
         X = d["X"]
         if config.USE_MOTOR_ONLY:
             names = list(d["ch_names"])
@@ -61,7 +66,7 @@ if __name__ == "__main__":
 
     print("--- Within-subject (5-fold CV) ---")
     w = within_subject(X, y, groups)
-    print("\n--- LOSO (train on 19 subjects, test on 1 unseen) ---")
+    print("\n--- LOSO (train on the other subjects, test on 1 unseen) ---")
     l = loso(X, y, groups)
 
     res = w.merge(l, on="subject")

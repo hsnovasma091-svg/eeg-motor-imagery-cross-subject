@@ -102,7 +102,7 @@ if __name__ == "__main__":
         print(f"S{s:03d} LOSO={acc:.3f}   ({time.time() - t0:.0f}s elapsed)")
 
     res = pd.DataFrame(rows)
-    out_dir = config.ROOT / "results"
+    out_dir = config.RESULTS_DIR
     out_dir.mkdir(exist_ok=True)
     name = "eegnet_results" + ("_ea" if args.ea else "") + (f"_seed{args.seed}" if args.seed != config.SEED else "")
     name += "_quicktest.csv" if args.max_folds else ".csv"

@@ -7,3 +7,5 @@ pandas
 braindecode
 pyriemann
 torch
+moabb
+pytest

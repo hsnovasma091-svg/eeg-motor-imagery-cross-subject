@@ -44,5 +44,14 @@ def main(subjects):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--subjects", type=int, nargs="+", default=[1])
-    main(p.parse_args().subjects)
+    p.add_argument("--subjects", type=int, nargs="+", default=None,
+                   help="list of subjects, e.g. --subjects 1 2 3")
+    p.add_argument("--range", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                   help="all subjects from FIRST to LAST, e.g. --range 1 50")
+    args = p.parse_args()
+    if args.range:
+        subjects = [s for s in range(args.range[0], args.range[1] + 1)
+                    if s not in config.EXCLUDED_SUBJECTS]
+    else:
+        subjects = args.subjects or [1]
+    main(subjects)

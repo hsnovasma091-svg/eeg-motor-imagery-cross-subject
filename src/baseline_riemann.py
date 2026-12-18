@@ -35,7 +35,7 @@ if __name__ == "__main__":
         print(f"S{s:03d} within={within:.3f}  LOSO={loso:.3f}")
 
     res = pd.DataFrame(rows)
-    out_dir = config.ROOT / "results"
+    out_dir = config.RESULTS_DIR
     out_dir.mkdir(exist_ok=True)
     res.to_csv(out_dir / "riemann_results.csv", index=False)
 

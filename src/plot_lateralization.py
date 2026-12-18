@@ -12,7 +12,7 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
+from src.config import RESULTS_DIR as RESULTS
 d = pd.read_csv(RESULTS / "lateralization.csv")
 ink, mut = "#222222", "#666666"
 plt.rcParams.update(
